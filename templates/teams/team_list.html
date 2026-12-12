@@ -1,0 +1,83 @@
+
+{% extends "base/base.html" %}
+
+{% block title %}My Teams | YCP{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">My Teams</h2>
+            <p class="text-muted">
+                Collaborate, share ideas and achieve your goals.
+            </p>
+        </div>
+
+        <a href="{% url 'teams:create_team' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Create Team
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        {% for team in teams %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0">
+
+                {% if team.logo %}
+                    <img src="{{ team.logo.url }}"
+                         class="card-img-top"
+                         style="height:180px; object-fit:cover;"
+                         alt="{{ team.name }}">
+                {% else %}
+                    <div class="bg-primary text-white d-flex
+                                align-items-center justify-content-center"
+                         style="height:180px;">
+                        <i class="bi bi-people-fill display-3"></i>
+                    </div>
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">
+                        {{ team.name }}
+                    </h5>
+
+                    <p class="text-muted">
+                        {{ team.description|truncatewords:20 }}
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Country:</strong> {{ team.country }}
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Category:</strong> {{ team.category }}
+                    </p>
+
+                    <p>
+                        <strong>Members:</strong>
+                        {{ team.active_member_count }}/{{ team.max_members }}
+                    </p>
+
+                    <a href="{% url 'teams:team_detail' team.pk %}"
+                       class="btn btn-outline-primary w-100">
+                        View Team
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                You have not joined any teams yet.
+                Create a team to get started.
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

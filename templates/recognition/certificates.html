@@ -1,0 +1,32 @@
+{% extends "base/base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Certificates</h2>
+    <a class="btn btn-outline-secondary" href="{% url 'recognition:recognition_dashboard' %}">Back to recognition</a>
+  </div>
+  {% if certificates %}
+    <div class="row g-3">
+      {% for certificate in certificates %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">{{ certificate.title }}</h5>
+            <p class="text-muted mb-1">{{ certificate.certificate_number }}</p>
+            <p>Issued {{ certificate.issued_at|date:"d M Y" }}</p>
+            <a class="btn btn-primary" href="{% url 'recognition:download_certificate_pdf' certificate.id %}">
+              <i class="bi bi-file-earmark-pdf"></i> Download PDF
+            </a>
+            <a class="btn btn-outline-secondary mt-2" href="{% url 'recognition:verify_certificate' certificate.id %}" target="_blank" rel="noopener">
+              Verify certificate
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">You do not have any issued certificates yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

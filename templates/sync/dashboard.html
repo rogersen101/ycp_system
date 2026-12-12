@@ -1,0 +1,107 @@
+{% extends "base/base.html" %}
+{% block title %}Synchronisation Centre | YCP{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Synchronisation Centre</h2>
+            <p class="text-muted mb-0">Monitor offline actions sent from this device.</p>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit" {% if pending_count == 0 %}disabled{% endif %}>
+                <i class="bi bi-arrow-repeat me-1"></i> Process pending (maximum 20)
+            </button>
+        </form>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-2">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">All operations</div>
+                <div class="fs-3 fw-semibold">{{ total_operations }}</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Pending</div>
+                <div class="fs-3 fw-semibold text-warning">{{ sync_counts.pending }}</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Processing</div>
+                <div class="fs-3 fw-semibold">{{ sync_counts.processing }}</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Synced</div>
+                <div class="fs-3 fw-semibold text-success">{{ sync_counts.synced }}</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Conflicts</div>
+                <div class="fs-3 fw-semibold text-danger">{{ sync_counts.conflict }}</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Failed</div>
+                <div class="fs-3 fw-semibold text-danger">{{ sync_counts.failed }}</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <strong>Recent synchronisation operations</strong>
+            <span class="text-muted small">Latest 50</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Operation</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for operation in sync_operations %}
+                    <tr>
+                        <td><code>{{ operation.operation_id }}</code></td>
+                        <td>{{ operation.operation_type }}</td>
+                        <td>
+                            {% if operation.status == "synced" %}
+                                <span class="badge bg-success">Synced</span>
+                            {% elif operation.status == "pending" %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif operation.status == "conflict" %}
+                                <span class="badge bg-danger">Conflict</span>
+                            {% elif operation.status == "failed" %}
+                                <span class="badge bg-danger">Failed</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ operation.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ operation.created_at|date:"d M Y, H:i" }}</td>
+                        <td class="small text-muted">{{ operation.error_message|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No synchronisation operations have been recorded yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-3 mb-0">
+        <strong>Important:</strong> The process button handles pending operations only. Conflicts require refreshing the affected record and preparing a new update. Failed operations are not automatically retried, because some failures require correcting the submitted data first.
+    </div>
+</div>
+{% endblock %}

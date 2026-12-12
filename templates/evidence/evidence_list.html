@@ -1,0 +1,94 @@
+
+{% extends "base/base.html" %}
+
+{% block title %}Evidence Management | YCP{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Evidence Management</h2>
+            <p class="text-muted">
+                View and monitor submitted project evidence.
+            </p>
+        </div>
+
+        <a href="{% url 'evidence:evidence_create' %}"
+           class="btn btn-primary">
+            Submit Evidence
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Evidence</th>
+                            <th>Project</th>
+                            <th>Submitted By</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in evidence_items %}
+
+                        <tr>
+                            <td>{{ item.title }}</td>
+                            <td>{{ item.project.title }}</td>
+                            <td>{{ item.submitted_by.full_name }}</td>
+                            <td>{{ item.get_evidence_type_display }}</td>
+                            <td>{{ item.submission_date|date:"d M Y" }}</td>
+
+                            <td>
+                                {% if item.status == "approved" %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% elif item.status == "rejected" %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% elif item.status == "changes_requested" %}
+                                    <span class="badge bg-warning text-dark">Changes Requested</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ item.get_status_display }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'evidence:evidence_detail' item.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                No evidence submissions found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

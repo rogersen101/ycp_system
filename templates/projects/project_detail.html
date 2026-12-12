@@ -1,0 +1,273 @@
+
+{% extends "base/base.html" %}
+
+{% block title %}{{ project.title }} | YCP{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-start mb-4">
+
+        <div>
+            <h2 class="fw-bold">{{ project.title }}</h2>
+
+            <p class="text-muted">
+                Team: {{ project.team.name }}
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            {% if can_manage %}
+            <a href="{% url 'projects:project_update' project.pk %}"
+               class="btn btn-outline-primary">
+                Edit Project
+            </a>
+
+            <a href="{% url 'projects:milestone_create' project.pk %}"
+               class="btn btn-success">
+                Add Milestone
+            </a>
+
+            <a href="{% url 'projects:task_create' project.pk %}"
+               class="btn btn-primary">
+                Add Task
+            </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+
+                    <h5 class="fw-bold">Project Overview</h5>
+
+                    <p>{{ project.description }}</p>
+
+                    <h6 class="fw-bold mt-3">Objectives</h6>
+
+                    <p>{{ project.objectives|default:"No objectives provided." }}</p>
+
+                    <hr>
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <strong>Project Manager</strong>
+                            <p>{{ project.project_manager.full_name }}</p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Status</strong>
+                            <p>{{ project.get_status_display }}</p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Start Date</strong>
+                            <p>{{ project.start_date }}</p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>End Date</strong>
+                            <p>{{ project.end_date }}</p>
+                        </div>
+
+                    </div>
+
+                    <h6 class="fw-bold">Project Progress</h6>
+
+                    <div class="progress mb-2"
+                         style="height: 12px;">
+
+                        <div class="progress-bar"
+                             style="width: {{ project.progress }}%;">
+                        </div>
+
+                    </div>
+
+                    <p class="text-muted">
+                        {{ project.progress }}% completed
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- MILESTONES -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white">
+                    <h5 class="fw-bold mb-0">Project Milestones</h5>
+                </div>
+
+                <div class="card-body">
+
+                    {% for milestone in milestones %}
+
+                    <div class="border-bottom py-3">
+
+                        <div class="d-flex justify-content-between">
+
+                            <h6 class="fw-bold">
+                                {{ milestone.title }}
+                            </h6>
+
+                            <span class="badge bg-info">
+                                {{ milestone.get_status_display }}
+                            </span>
+
+                        </div>
+
+                        <p class="text-muted small">
+                            {{ milestone.description }}
+                        </p>
+
+                        <small>
+                            Due: {{ milestone.due_date }}
+                        </small>
+
+                        {% if can_manage %}
+                        <div class="mt-2">
+                            <a href="{% url 'projects:milestone_update' project.pk milestone.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+                                Edit Milestone
+                            </a>
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    {% empty %}
+
+                    <p class="text-muted">
+                        No milestones have been created.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <!-- TASKS -->
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white">
+                    <h5 class="fw-bold mb-0">Project Tasks</h5>
+                </div>
+
+                <div class="card-body">
+
+                    {% for task in tasks %}
+
+                    <div class="border-bottom py-3">
+
+                        <div class="d-flex justify-content-between">
+
+                            <h6 class="fw-bold">
+                                {{ task.title }}
+                            </h6>
+
+                            <span class="badge bg-secondary">
+                                {{ task.get_status_display }}
+                            </span>
+
+                        </div>
+
+                        <p class="text-muted small">
+                            {{ task.description }}
+                        </p>
+
+                        <div class="row small">
+
+                            <div class="col-md-4">
+                                Assigned to:
+                                {{ task.assigned_to.full_name|default:"Unassigned" }}
+                            </div>
+
+                            <div class="col-md-4">
+                                Priority:
+                                {{ task.get_priority_display }}
+                            </div>
+
+                            <div class="col-md-4">
+                                Deadline:
+                                {{ task.due_date|default:"Not set" }}
+                            </div>
+
+                        </div>
+
+                        <div class="mt-2">
+                            {% if can_manage or task.assigned_to_id == request.user.pk %}
+                            <a href="{% url 'projects:task_update' project.pk task.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+                                Update Task
+                            </a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    {% empty %}
+
+                    <p class="text-muted">
+                        No tasks have been assigned.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PROJECT SUMMARY -->
+
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <h5 class="fw-bold">Project Summary</h5>
+
+                    <hr>
+
+                    <p>
+                        <strong>Milestones:</strong>
+                        {{ milestones.count }}
+                    </p>
+
+                    <p>
+                        <strong>Total Tasks:</strong>
+                        {{ tasks.count }}
+                    </p>
+
+                    <p>
+                        <strong>Project Status:</strong>
+                        {{ project.get_status_display }}
+                    </p>
+
+                    <p>
+                        <strong>Progress:</strong>
+                        {{ project.progress }}%
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

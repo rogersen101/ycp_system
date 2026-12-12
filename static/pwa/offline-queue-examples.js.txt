@@ -1,0 +1,22 @@
+// Example 1: complete the current participant's enrolment.
+// Call this only after the user deliberately chooses "Complete learning".
+await window.YCPOfflineQueue.enqueue(
+  "learning.complete_enrolment",
+  { enrolment_id: enrolmentId }
+);
+
+// Example 2: update the status of a task assigned to the current user.
+// expected_updated_at must be the timestamp last received from the server.
+// If another user changed the task meanwhile, the server returns a conflict.
+await window.YCPOfflineQueue.enqueue(
+  "projects.update_assigned_task_status",
+  {
+    task_id: taskId,
+    status: "completed",
+    expected_updated_at: taskUpdatedAt
+  }
+);
+
+// View local queue state or request a manual sync:
+const operations = await window.YCPOfflineQueue.list();
+await window.YCPOfflineQueue.sync();

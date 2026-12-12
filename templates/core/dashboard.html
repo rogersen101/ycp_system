@@ -1,0 +1,201 @@
+{% extends 'base/base.html' %} 
+{% block title %}Dashboard | YouthConnect Platform{% endblock %} 
+{% block content %}
+<div class="container-fluid px-0">
+  <section class="dashboard-hero mb-4">
+    <div
+      class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
+    >
+      <div>
+        <p class="text-white-50 text-uppercase small fw-semibold mb-2">
+          YouthConnect Platform
+        </p>
+        <h1 class="h2 fw-bold mb-2">
+          Welcome back, {{ user.full_name|default:user.email }}!
+        </h1>
+        <p class="mb-0 text-white-50">
+          Your workspace for learning, teamwork and project delivery.
+        </p>
+      </div>
+      <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+        <a class="btn btn-light position-relative rounded-pill px-3"
+           href="{% url 'notifications:notification_list' %}"
+           title="Notifications"
+           aria-label="Notifications">
+          <i class="bi bi-bell fs-5"></i>
+          <span class="ms-2">Notifications</span>
+          {% if unread_notification_count > 0 %}
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            {{ unread_notification_count }}
+          </span>
+          {% endif %}
+        </a>
+        <div class="text-sm-end">
+          <span class="badge rounded-pill text-bg-light px-3 py-2">
+            {{ user.get_role_display|default:user.role|title }}
+          </span>
+          <p class="small text-white-50 mt-2 mb-0">
+            Keep your learning and project activities moving.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-1">Your workspace</h2>
+      <p class="text-secondary small mb-0">Choose a module to continue.</p>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-sm-6 col-xl-4">
+      <a
+        class="text-decoration-none text-reset"
+        href="{% url 'learning:activity_list' %}"
+        ><div class="dashboard-card p-4">
+          <div class="dashboard-icon mb-3">
+            <i class="bi bi-mortarboard"></i>
+          </div>
+          <h3 class="h6 fw-bold">Learning Activities</h3>
+          <p class="small text-secondary mb-3">
+            Explore available learning materials and activities.
+          </p>
+          <span class="small fw-semibold text-primary"
+            >Open learning <i class="bi bi-arrow-right ms-1"></i
+          ></span></div
+      ></a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a
+        class="text-decoration-none text-reset"
+        href="{% url 'learning:my_enrolments' %}"
+        ><div class="dashboard-card p-4">
+          <div class="dashboard-icon mb-3">
+            <i class="bi bi-journal-bookmark"></i>
+          </div>
+          <h3 class="h6 fw-bold">My Learning</h3>
+          <p class="small text-secondary mb-3">
+            Return to the activities in which you are enrolled.
+          </p>
+          <span class="small fw-semibold text-primary"
+            >View enrolments <i class="bi bi-arrow-right ms-1"></i
+          ></span></div
+      ></a>
+    </div>
+    {% if user.role == 'participant' or user.role == 'team_lead' %}
+    <div class="col-sm-6 col-xl-4">
+      <a
+        class="text-decoration-none text-reset"
+        href="{% url 'assessments:participant_assessment_dashboard' %}"
+        ><div class="dashboard-card p-4">
+          <div class="dashboard-icon mb-3">
+            <i class="bi bi-clipboard-check"></i>
+          </div>
+          <h3 class="h6 fw-bold">My Assessments</h3>
+          <p class="small text-secondary mb-3">
+            View assessment activities and your progress.
+          </p>
+          <span class="small fw-semibold text-primary"
+            >View assessments <i class="bi bi-arrow-right ms-1"></i
+          ></span></div
+      ></a>
+    </div>
+    {% endif %}
+    <div class="col-sm-6 col-xl-4">
+      <a
+        class="text-decoration-none text-reset"
+        href="{% url 'teams:team_list' %}"
+        ><div class="dashboard-card p-4">
+          <div class="dashboard-icon mb-3"><i class="bi bi-people"></i></div>
+          <h3 class="h6 fw-bold">Teams</h3>
+          <p class="small text-secondary mb-3">
+            Collaborate with members and manage your teams.
+          </p>
+          <span class="small fw-semibold text-primary"
+            >Open teams <i class="bi bi-arrow-right ms-1"></i
+          ></span></div
+      ></a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a
+        class="text-decoration-none text-reset"
+        href="{% url 'projects:project_list' %}"
+        ><div class="dashboard-card p-4">
+          <div class="dashboard-icon mb-3"><i class="bi bi-kanban"></i></div>
+          <h3 class="h6 fw-bold">Projects</h3>
+          <p class="small text-secondary mb-3">
+            Track projects, milestones and assigned tasks.
+          </p>
+          <span class="small fw-semibold text-primary"
+            >Open projects <i class="bi bi-arrow-right ms-1"></i
+          ></span></div
+      ></a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a
+        class="text-decoration-none text-reset"
+        href="{% url 'evidence:my_evidence' %}"
+        ><div class="dashboard-card p-4">
+          <div class="dashboard-icon mb-3">
+            <i class="bi bi-folder-check"></i>
+          </div>
+          <h3 class="h6 fw-bold">My Evidence</h3>
+          <p class="small text-secondary mb-3">
+            Submit, review and follow up your project evidence.
+          </p>
+          <span class="small fw-semibold text-primary"
+            >Manage evidence <i class="bi bi-arrow-right ms-1"></i
+          ></span></div
+      ></a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a
+        class="text-decoration-none text-reset"
+        href="{% url 'teams:my_invitations' %}"
+        ><div class="dashboard-card p-4">
+          <div class="dashboard-icon mb-3"><i class="bi bi-envelope"></i></div>
+          <h3 class="h6 fw-bold">Team Invitations</h3>
+          <p class="small text-secondary mb-3">
+            Check invitations to join collaborative teams.
+          </p>
+          <span class="small fw-semibold text-primary"
+            >View invitations <i class="bi bi-arrow-right ms-1"></i
+          ></span></div
+      ></a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a
+        class="text-decoration-none text-reset"
+        href="{% url 'accounts:profile' %}"
+        ><div class="dashboard-card p-4">
+          <div class="dashboard-icon mb-3">
+            <i class="bi bi-person-badge"></i>
+          </div>
+          <h3 class="h6 fw-bold">My Profile</h3>
+          <p class="small text-secondary mb-3">
+            Review your account details and profile information.
+          </p>
+          <span class="small fw-semibold text-primary"
+            >Open profile <i class="bi bi-arrow-right ms-1"></i
+          ></span></div
+      ></a>
+    </div>
+  </div>
+  <div class="mt-4 p-3 p-md-4 bg-white rounded-4 border">
+    <div class="d-flex align-items-start gap-3">
+      <div class="dashboard-icon flex-shrink-0">
+        <i class="bi bi-lightbulb"></i>
+      </div>
+      <div>
+        <h3 class="h6 fw-bold mb-1">A simple way to stay organised</h3>
+        <p class="text-secondary small mb-0">
+          Use the dashboard for your most common activities. The sidebar groups
+          related functions and can be expanded when you need additional
+          options.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

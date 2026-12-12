@@ -1,0 +1,162 @@
+
+{% extends "base/base.html" %}
+
+{% block title %}Project Reports | YCP{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Project Performance Reports</h2>
+        <p class="text-muted">
+            Monitor project progress, completion and overdue activities.
+        </p>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Projects</p>
+                    <h3 class="fw-bold">{{ total_projects }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Active Projects</p>
+                    <h3 class="fw-bold text-primary">
+                        {{ active_projects }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Completed Projects</p>
+                    <h3 class="fw-bold text-success">
+                        {{ completed_projects }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Overdue Tasks</p>
+                    <h3 class="fw-bold text-danger">
+                        {{ overdue_tasks }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PROJECT REPORT TABLE -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Project Performance</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Project</th>
+                            <th>Team</th>
+                            <th>Manager</th>
+                            <th>Status</th>
+                            <th>Tasks</th>
+                            <th>Completed</th>
+                            <th>Overdue</th>
+                            <th>Progress</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for project in projects %}
+
+                        <tr>
+
+                            <td>
+                                <a href="{% url 'projects:project_detail' project.pk %}"
+                                   class="fw-semibold text-decoration-none">
+                                    {{ project.title }}
+                                </a>
+                            </td>
+
+                            <td>{{ project.team.name }}</td>
+
+                            <td>{{ project.project_manager.full_name }}</td>
+
+                            <td>
+                                {{ project.get_status_display }}
+                            </td>
+
+                            <td>{{ project.total_tasks }}</td>
+
+                            <td class="text-success">
+                                {{ project.completed_tasks }}
+                            </td>
+
+                            <td class="text-danger">
+                                {{ project.overdue_tasks }}
+                            </td>
+
+                            <td style="min-width:130px;">
+
+                                <div class="progress"
+                                     style="height:8px;">
+
+                                    <div class="progress-bar"
+                                         style="width:{{ project.progress }}%;">
+                                    </div>
+
+                                </div>
+
+                                <small>{{ project.progress }}%</small>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">
+                                No project records available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,105 @@
+
+{% extends "base/base.html" %}
+
+{% block title %}Evidence Review Queue | YCP{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Evidence Review Queue</h2>
+        <p class="text-muted">
+            Review participant submissions and provide feedback.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Evidence Title</th>
+                            <th>Participant</th>
+                            <th>Project</th>
+                            <th>Submission Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in evidence_items %}
+
+                        <tr>
+
+                            <td>{{ item.title }}</td>
+
+                            <td>{{ item.submitted_by.full_name }}</td>
+
+                            <td>{{ item.project.title }}</td>
+
+                            <td>
+                                {{ item.submission_date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                {% if item.status == "changes_requested" %}
+                                    <span class="badge bg-warning text-dark">
+                                        Changes Requested
+                                    </span>
+                                {% elif item.status == "under_review" %}
+                                    <span class="badge bg-info">
+                                        Under Review
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        Pending Review
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'evidence:evidence_detail' item.pk %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+
+                                <a href="{% url 'evidence:evidence_review' item.pk %}"
+                                   class="btn btn-sm btn-success">
+                                    Review
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6"
+                                class="text-center text-muted py-4">
+                                There are no submissions awaiting review.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

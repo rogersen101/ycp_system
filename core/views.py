@@ -12,3 +12,6 @@ def dashboard(request):
         request,
         "dashboard/dashboard.html",
     )
+@login_required
+def dashboard(request):
+    return render(request, "core/dashboard.html")

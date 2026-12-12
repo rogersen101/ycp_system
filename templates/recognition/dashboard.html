@@ -1,0 +1,53 @@
+{% extends "base/base.html" %}
+{% block title %}My Recognition | YCP{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div><h2 class="fw-bold mb-1">My Recognition</h2><p class="text-secondary mb-0">Your points, achievements and certificates.</p></div>
+    <a href="{% url 'recognition:leaderboard' %}" class="btn btn-outline-primary"><i class="bi bi-trophy me-1"></i>Leaderboard</a>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="text-secondary small">Net points</div><div class="display-6 fw-bold">{{ total_points }}</div>
+    </div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="text-secondary small">Achievements earned</div><div class="display-6 fw-bold">{{ achievement_count }}</div>
+    </div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="text-secondary small">Leaderboard position</div><div class="display-6 fw-bold">{% if my_rank %}#{{ my_rank }}{% else %}—{% endif %}</div>
+    </div></div></div>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-7"><div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between"><strong>My achievements</strong>
+        <a href="{% url 'recognition:achievement_list' %}" class="small">Browse achievements</a></div>
+      <div class="card-body">
+      {% for item in achievements %}
+        <div class="d-flex gap-3 mb-3">
+          <div class="rounded-circle bg-light p-3"><i class="{{ item.achievement.icon|default:'bi bi-award' }} fs-5"></i></div>
+          <div><div class="fw-semibold">{{ item.achievement.name }}</div>
+            <div class="small text-secondary">{{ item.reason|default:item.achievement.description }}</div>
+            <div class="small text-secondary">{{ item.awarded_at|date:"d M Y" }}</div></div>
+        </div>
+      {% empty %}<p class="text-secondary mb-0">No achievements yet. Keep participating!</p>{% endfor %}
+      </div>
+    </div></div>
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white"><strong>Recent points activity</strong></div>
+        <div class="list-group list-group-flush">
+        {% for transaction in recent_transactions %}
+          <div class="list-group-item d-flex justify-content-between gap-3">
+            <div><div class="fw-semibold">{{ transaction.reason }}</div><small class="text-secondary">{{ transaction.created_at|date:"d M Y, H:i" }}</small></div>
+            <span class="fw-bold {% if transaction.transaction_type == 'redemption' %}text-danger{% else %}text-success{% endif %}">{% if transaction.transaction_type == 'redemption' %}−{% else %}+{% endif %}{{ transaction.points }}</span>
+          </div>
+        {% empty %}<div class="list-group-item text-secondary">No points activity yet.</div>{% endfor %}
+        </div>
+      </div>
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <strong>My certificates</strong><div class="fs-4 fw-bold">{{ certificate_count }}</div>
+        <a href="{% url 'recognition:certificate_list' %}" class="small">View certificates</a>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

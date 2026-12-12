@@ -1,0 +1,24 @@
+{% extends "base/base.html" %}
+{% block content %}
+<div class="container py-5" style="max-width:760px">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <h2 class="mb-3">Certificate Verification</h2>
+      {% if verification_status == "valid" %}
+        <div class="alert alert-success"><strong>Valid certificate</strong> — this certificate is recorded as issued by YouthConnect Platform.</div>
+        <dl class="row">
+          <dt class="col-sm-4">Certificate number</dt><dd class="col-sm-8">{{ certificate.certificate_number }}</dd>
+          <dt class="col-sm-4">Recipient</dt><dd class="col-sm-8">{{ certificate.user.get_full_name|default:certificate.user.email }}</dd>
+          <dt class="col-sm-4">Certificate title</dt><dd class="col-sm-8">{{ certificate.title }}</dd>
+          <dt class="col-sm-4">Date issued</dt><dd class="col-sm-8">{{ certificate.issued_at|date:"d F Y" }}</dd>
+        </dl>
+      {% elif verification_status == "revoked" %}
+        <div class="alert alert-danger"><strong>Revoked certificate.</strong> This certificate is no longer valid.</div>
+        <p>Certificate number: {{ certificate.certificate_number }}</p>
+      {% else %}
+        <div class="alert alert-warning"><strong>Certificate not found.</strong> The supplied verification reference is not recognised.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

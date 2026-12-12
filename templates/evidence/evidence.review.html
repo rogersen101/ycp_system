@@ -1,0 +1,77 @@
+
+{% extends "base/base.html" %}
+
+{% block title %}Review Evidence | YCP{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Review Submitted Evidence</h4>
+        </div>
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold">{{ evidence.title }}</h5>
+
+            <p>
+                Project: {{ evidence.project.title }}
+            </p>
+
+            <p>
+                Submitted by: {{ evidence.submitted_by.full_name }}
+            </p>
+
+            <p>{{ evidence.description }}</p>
+
+            <a href="{% url 'evidence:evidence_download' evidence.pk %}"
+               class="btn btn-outline-primary btn-sm mb-4">
+                Download Supporting File
+            </a>
+
+            <hr>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <button type="submit" class="btn btn-success">
+                    Submit Review
+                </button>
+
+                <a href="{% url 'evidence:evidence_detail' evidence.pk %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

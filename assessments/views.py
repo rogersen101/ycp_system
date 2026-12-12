@@ -1,15 +1,8 @@
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
-from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
-
-from learning.models import Activity
 from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,7 +10,9 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from learning.models import Activity, Enrolment
+from recognition.services import award_points_once
 
+from .forms import AssessmentForm, QuestionForm, AnswerOptionFormSet
 from .models import (
     Assessment,
     AssessmentAttempt,
@@ -26,12 +21,6 @@ from .models import (
     SubmittedAnswer,
 )
 
-from .forms import (
-    AssessmentForm,
-    QuestionForm,
-    AnswerOptionFormSet,
-)
-from .models import Assessment, Question
 
 def can_manage_assessment(user, assessment):
     return (
@@ -769,6 +758,19 @@ def assessment_take(request, attempt_id):
                 )
 
             locked_attempt.save()
+
+            # Written/essay assessments remain pending manual grading.
+            # Award points here only when the final automatic result is a pass.
+            if locked_attempt.passed is True:
+                award_points_once(
+                    user=locked_attempt.participant,
+                    points=15,
+                    reason=(
+                        f"Passed assessment: "
+                        f"{locked_attempt.assessment.title}"
+                    ),
+                    reference=f"assessment-passed:{locked_attempt.pk}",
+                )
 
         messages.success(
             request,

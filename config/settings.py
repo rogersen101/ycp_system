@@ -1,5 +1,4 @@
 from pathlib import Path
-import os
 
 
 # ============================================================
@@ -13,24 +12,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY
 # ============================================================
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "django-insecure-local-development-key"
-)
+SECRET_KEY = "django-insecure-change-this-in-production"
 
-DEBUG = os.environ.get("DEBUG", "False") == "True"
+DEBUG = True
 
 ALLOWED_HOSTS = [
-    "localhost",
+     "localhost",
     "127.0.0.1",
+    "amplifier-exterior-flick.ngrok-free.dev",
 ]
-
-render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
-
-if render_hostname:
-    ALLOWED_HOSTS.append('ycp-system.onrender.com')
-
-
+CSRF_TRUSTED_ORIGINS = [
+    "https://amplifier-exterior-flick.ngrok-free.dev",
+]
 
 
 # ============================================================
@@ -46,6 +39,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+
     # Third-party applications
     "rest_framework",
 
@@ -55,7 +49,7 @@ INSTALLED_APPS = [
     "learning",
     "assessments",
     "teams",
-    "projects",
+    "projects.apps.ProjectsConfig",
     "evidence",
     "evaluation",
     "recognition",
@@ -71,7 +65,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
 
@@ -115,6 +108,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
 
                 "django.contrib.messages.context_processors.messages",
+                'notifications.context_processors.unread_notification_count',
             ],
         },
     },
@@ -136,14 +130,21 @@ ASGI_APPLICATION = "config.asgi.application"
 # Production: PostgreSQL
 # ============================================================
 
-import dj_database_url
+import os
 
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
-    )
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("DB_NAME", "ycp_db"),
+        "USER": os.environ.get("DB_USER", "postgres"),
+        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+        
+        "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
+        "PORT": os.environ.get("DB_PORT", "5432"),
+        "CONN_MAX_AGE": 60,
+    }
 }
+
 
 # ============================================================
 # PASSWORD VALIDATION
@@ -194,24 +195,13 @@ USE_TZ = True
 # STATIC FILES
 # ============================================================
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STORAGES = {
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
-    },
-    "staticfiles": {
-        "BACKEND": (
-            "whitenoise.storage."
-            "CompressedManifestStaticFilesStorage"
-        ),
-    },
-}
 
 
 # ============================================================
