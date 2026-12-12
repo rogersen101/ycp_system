@@ -20,6 +20,7 @@ ALLOWED_HOSTS = [
      "localhost",
     "127.0.0.1",
     "amplifier-exterior-flick.ngrok-free.dev",
+    "ycp-system.onrender.com",
 ]
 CSRF_TRUSTED_ORIGINS = [
     "https://amplifier-exterior-flick.ngrok-free.dev",
